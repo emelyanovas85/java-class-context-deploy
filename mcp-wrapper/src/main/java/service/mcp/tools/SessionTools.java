@@ -1,32 +1,38 @@
 package service.mcp.tools;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Component;
 import service.mcp.client.JavaClassContextClient;
 import service.mcp.model.SessionDtos.CreateSessionRequest;
 import service.mcp.model.SessionDtos.CreateSessionResponse;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * MCP-инструменты группы Sessions — жизненный цикл сессии ревью MR.
  */
 @Slf4j
 @Component
-@RequiredArgsConstructor
 public class SessionTools {
 
     private final JavaClassContextClient client;
     private final ObjectMapper objectMapper;
+
+    public SessionTools(JavaClassContextClient client,
+                        @Qualifier("jacksonJsonMapper") ObjectMapper objectMapper) {
+        this.client = client;
+        this.objectMapper = objectMapper;
+    }
 
     @Tool(name = "create_review_session", description = """
             Создать сессию ревью GitLab Merge Request. Это ПЕРВЫЙ шаг любого анализа:
             возвращает sessionId, который нужно передавать во все последующие инструменты
             (структура, исходники, диаграммы). Загружает MR, фиксирует sourceSha/targetSha
             и строит merged file index в фоне (последующие work-запросы дождутся его готовности).
-            Токен GitLab передаётся ТОЛЬКО здесь; дальше он не нужен.
+            Токен GitLab передаётся ТОЛЬКО ЗДЕСЬ; дальше он не нужен.
             Повторный вызов для того же MR терминирует предыдущую сессию.
             Возвращает JSON: sessionId, sourceSha, targetSha, baseSha, expiresAt.
             """)
@@ -61,7 +67,8 @@ public class SessionTools {
     private String toJson(Object value) {
         try {
             return objectMapper.writeValueAsString(value);
-        } catch (Exception e) {
+        } catch (JacksonException e) {
+            log.warn("Failed to serialize response to JSON", e);
             return String.valueOf(value);
         }
     }

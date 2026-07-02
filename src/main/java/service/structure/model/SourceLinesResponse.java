@@ -10,7 +10,7 @@ import java.util.List;
  *
  * <p>Строки всех диапазонов одного класса объединяются в один список без дублей,
  * в порядке появления диапазонов в запросе. Дедупликация — по номеру строки.
- * Каждая строка имеет префикс номера: {@code "19: public void foo() {")}.
+ * Каждая строка имеет префикс номера: {@code "19: public void foo() {"}.
  */
 @Schema(description = "Строки исходного кода")
 public record SourceLinesResponse(
@@ -19,14 +19,6 @@ public record SourceLinesResponse(
         List<FileResult> files
 ) {
 
-    /**
-     * Результат для одного класса.
-     *
-     * @param filePath qualified name или путь к файлу
-     * @param error    сообщение об ошибке ({@code null} при успехе)
-     * @param snippets строки всех запрошенных диапазонов, дедуплицированные по номеру строки.
-     *                 {@code null} при ошибке.
-     */
     @Schema(description = "Результат для одного класса")
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record FileResult(
