@@ -1,7 +1,7 @@
 plugins {
     id 'java'
-    id 'org.springframework.boot' version '4.1.0'
-    id 'io.spring.dependency-management' version '1.1.7'
+    id 'org.springframework.boot' version '3.3.5'
+    id 'io.spring.dependency-management' version '1.1.6'
 }
 
 group = 'service.mcp'
@@ -15,12 +15,14 @@ java {
 
 repositories {
     mavenCentral()
+    // Spring AI 1.0.0-M6 — milestone-репозиторий (GA/2.0 требует Spring Boot 3.4+/4.x).
+    maven { url 'https://repo.spring.io/milestone' }
 }
 
 ext {
-    // Spring AI 2.0.0 GA (2026-06-12) — требует Spring Boot 4.0+ + Jackson 3.x.
-    // Streamable HTTP (/mcp) работает через WebMVC в режиме SYNC.
-    springAiVersion = '2.0.0'
+    // Spring AI 1.0.0-M6 — последняя milestone-версия с современным @Tool / MethodToolCallbackProvider
+    // API и SSE-транспортом, совместимая со стеком Spring Boot 3.3.x.
+    springAiVersion = '1.0.0-M6'
 }
 
 dependencyManagement {
@@ -34,23 +36,24 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
 
-    // Spring AI MCP Server (WebMVC) — Streamable HTTP + SSE
-    implementation 'org.springframework.ai:spring-ai-starter-mcp-server-webmvc'
+    // Spring AI MCP Server (WebMVC) — SSE-транспорт поверх Spring MVC.
+    // В milestone-линейке 1.0.0-Mx артефакт называется *-spring-boot-starter.
+    implementation 'org.springframework.ai:spring-ai-mcp-server-webmvc-spring-boot-starter'
 
-    // Lombok
-    compileOnly 'org.projectlombok:lombok:1.18.38'
-    annotationProcessor 'org.projectlombok:lombok:1.18.38'
+    // Lombok (версия управляется Spring Boot 3.3.5 BOM)
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
 
-    // Jackson 3.x (подтягивается через Spring Boot 4.x BOM)
-    implementation 'tools.jackson.core:jackson-databind'
+    // Jackson (подтягивается через spring-boot-starter-web, Spring Boot 3.3.x → Jackson 2.x)
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
 
-    // Swagger UI / OpenAPI 3 — версия 3.x требуется для Spring Boot 4.x
-    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.0'
+    // Swagger UI / OpenAPI 3 — 2.6.x совместим со Spring Boot 3.3.x
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0'
 
     // Тесты
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    testCompileOnly 'org.projectlombok:lombok:1.18.38'
-    testAnnotationProcessor 'org.projectlombok:lombok:1.18.38'
+    testCompileOnly 'org.projectlombok:lombok'
+    testAnnotationProcessor 'org.projectlombok:lombok'
 }
 
 tasks.named('test') {

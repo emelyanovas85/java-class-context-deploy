@@ -16,8 +16,8 @@ MCP-сервер на **Spring Boot + Spring AI**, который оборачи
 
 ## Стек
 
-- Java 21, Spring Boot 3.4.5 (как в основном проекте)
-- Spring AI 1.0.0 (`spring-ai-starter-mcp-server-webmvc`)
+- Java 21, Spring Boot 3.3.5 (`io.spring.dependency-management` 1.1.6)
+- Spring AI 1.0.0-M6 (`spring-ai-mcp-server-webmvc-spring-boot-starter`, SSE-транспорт)
 - Gradle (wrapper)
 
 ## MCP tools

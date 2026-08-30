@@ -1,15 +1,14 @@
 package service.mcp.tools;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Component;
 import service.mcp.client.JavaClassContextClient;
 import service.mcp.model.SessionDtos.CreateSessionRequest;
 import service.mcp.model.SessionDtos.CreateSessionResponse;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.ObjectMapper;
 
 /**
  * MCP-инструменты группы Sessions — жизненный цикл сессии ревью MR.
@@ -22,7 +21,7 @@ public class SessionTools {
     private final ObjectMapper objectMapper;
 
     public SessionTools(JavaClassContextClient client,
-                        @Qualifier("jacksonJsonMapper") ObjectMapper objectMapper) {
+                        ObjectMapper objectMapper) {
         this.client = client;
         this.objectMapper = objectMapper;
     }
@@ -67,7 +66,7 @@ public class SessionTools {
     private String toJson(Object value) {
         try {
             return objectMapper.writeValueAsString(value);
-        } catch (JacksonException e) {
+        } catch (JsonProcessingException e) {
             log.warn("Failed to serialize response to JSON", e);
             return String.valueOf(value);
         }

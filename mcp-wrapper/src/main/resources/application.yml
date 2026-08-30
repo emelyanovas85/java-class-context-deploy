@@ -13,8 +13,8 @@ spring:
         name: java-class-context-mcp
         version: 1.0.0
         type: SYNC
-        # Spring AI 2.0.0: STREAMABLE → endpoint POST /mcp (Streamable HTTP)
-        protocol: STREAMABLE
+        # SSE-транспорт (Spring AI 1.0.0-M6): GET /sse, POST /mcp/message
+        sse-message-endpoint: /mcp/message
         instructions: >
           Обёртка над Java Class Context API: структурный анализ Java-классов по GitLab Merge Request.
           Сначала вызовите create_review_session (вернёт sessionId), затем используйте sessionId

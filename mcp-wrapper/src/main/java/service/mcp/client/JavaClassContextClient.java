@@ -31,7 +31,6 @@ import service.mcp.model.SessionDtos.SessionRequest;
 public class JavaClassContextClient {
 
     private final RestClient upstreamRestClient;
-    // ObjectMapper удалён: в классе нигде не использовался, Spring Boot 4.x перешёл на tools.jackson
 
     // ---------------------------------------------------------------------
     // Sessions
